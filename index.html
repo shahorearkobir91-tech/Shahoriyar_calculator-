@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calculator – Standard &amp; Scientific</title>
+<meta name="claude:search" content="A calculator web app with Standard and Scientific modes, styled after a modern phone calculator UI kit with charcoal and silver-white themes, olive-lime operator keys and a bright yellow equals key. Shows the typed expression above a large result, supports sin, cos, tan, log, ln, square root, powers, pi and e, with a degree/radian switch. Footer reads Product by Shahoriyar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0e0e0f"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--page:radial-gradient(ellipse at 10% 40%,#050f1a 0,transparent 48%),linear-gradient(165deg,#10304c,#2b5274 68%,#34607f);--phone:linear-gradient(#ffffff 0,#f6f7f8 40%,#b3b6b9 100%);--text:#1c1d20;--dim:#8d9197;--key:linear-gradient(#fafafa,#e6e7e9);--keytext:#1d1e21;--fn:#ffffff;--fnt:#9a9ea4;--op:#e6e7b2;--optext:#2d2f06;--eq:#c4c908;--eqtext:#f4f6b8;--opc:#8f9400;--pill:#ffffff;--pillt:#9a9ea4;--shadow:rgba(10,25,40,.32);--seg:rgba(0,0,0,.07);--chip:#c4c908;--chiptext:#272900;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--phone:#1b1c1e;--text:#fff;--dim:#8b8f95;--key:#3a3a3c;--keytext:#fff;--fn:#6c6c6e;--fnt:#a2a2a5;--op:#b6ba0a;--optext:#f1f4a6;--eq:#f8ee14;--eqtext:#a89f00;--opc:#c8cd1a;--pill:#333335;--pillt:#a8a8ab;--shadow:rgba(0,0,0,.5);--seg:rgba(255,255,255,.07)}}
+:root[data-theme="dark"]{color-scheme:dark;--phone:#1b1c1e;--text:#fff;--dim:#8b8f95;--key:#3a3a3c;--keytext:#fff;--fn:#6c6c6e;--fnt:#a2a2a5;--op:#b6ba0a;--optext:#f1f4a6;--eq:#f8ee14;--eqtext:#a89f00;--opc:#c8cd1a;--pill:#333335;--pillt:#a8a8ab;--shadow:rgba(0,0,0,.5);--seg:rgba(255,255,255,.07)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--page);display:flex;align-items:center;justify-content:center;font-family:"Poppins","Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+.phone{width:min(350px,100%);background:var(--phone);border-radius:36px;padding:16px 16px 14px;box-shadow:0 26px 60px var(--shadow);margin:12px;height:calc(100vh - 24px);height:calc(100dvh - 24px);min-height:600px;display:flex;flex-direction:column}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.seg{display:flex;gap:3px;background:var(--seg);border-radius:20px;padding:3px}
+.seg button{border:0;background:none;color:var(--dim);font:600 9px "Poppins",sans-serif;letter-spacing:1.4px;text-transform:uppercase;padding:6px 12px;border-radius:16px;cursor:pointer;transition:.2s}
+.seg button.on{background:var(--chip);color:var(--chiptext);box-shadow:0 2px 8px rgba(196,201,8,.5)}
+.th{width:28px;height:28px;border:0;border-radius:50%;background:var(--seg);color:var(--text);font-size:13px;cursor:pointer}
+.expr{margin-top:auto;text-align:right;color:var(--dim);font-size:13px;min-height:20px;overflow-x:auto;white-space:nowrap}
+.expr i{font-style:normal;color:var(--opc)}
+.res{text-align:right;font-size:40px;font-weight:500;min-height:58px;line-height:58px;overflow-x:auto;white-space:nowrap;margin-bottom:24px}
+.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:10px;height:62px;align-content:end;flex:none}
+.pills.sci{grid-template-columns:repeat(8,1fr);gap:6px;height:auto}.pills.sci .pill{height:26px;font-size:10px;padding:0;letter-spacing:-.2px}.phone.sci .pad{flex-basis:360px}.res{cursor:pointer}.toast{position:absolute;left:50%;top:86px;transform:translateX(-50%);background:var(--chip);color:var(--chiptext);font:600 10px "Poppins",sans-serif;padding:5px 12px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:4}.toast.on{opacity:1}
+
+.pill{height:30px;border:0;border-radius:15px;background:var(--pill);color:var(--pillt);font:600 11px "Poppins",sans-serif;cursor:pointer;box-shadow:0 1px 3px var(--shadow)}
+.pill.act{color:var(--opc)}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);column-gap:11px;grid-template-rows:repeat(20,1fr);flex:0 1 378px;min-height:300px}
+.k{margin:5.5px 0;border:0;border-radius:18px;background:var(--key);color:var(--keytext);font:500 23px "Poppins",sans-serif;cursor:pointer;box-shadow:0 2px 5px var(--shadow);transition:transform .08s}
+.k:active{transform:scale(.94)}
+.k.fn{background:var(--fn);color:var(--fnt);font-size:17px;font-weight:500}
+.k.op{background:var(--op);color:var(--optext);font-size:17px;font-weight:600}
+.k.eq{background:var(--eq);color:var(--eqtext);font-size:17px;font-weight:600;margin-top:13px}.k svg{display:block;margin:auto}
+.foot{margin-top:12px;text-align:center;font-size:11px;color:var(--dim);letter-spacing:.5px}
+.foot b{color:var(--text);font-weight:600}
+.phone{position:relative;overflow:hidden}
+.tools{display:flex;gap:6px}
+.th svg{display:block;margin:auto}
+.sheet{position:absolute;inset:0;background:var(--phone);border-radius:inherit;padding:16px;display:none;flex-direction:column;z-index:5}
+.sheet.show{display:flex}
+.sbody{flex:1;overflow-y:auto;margin-top:14px;font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--seg);gap:10px}
+.row.col{flex-direction:column;align-items:stretch;gap:9px}
+.acc{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.acc input{flex:1;min-width:0;background:var(--seg);color:var(--text);border:0;border-radius:10px;padding:9px 10px;font:500 12px "Poppins",sans-serif;outline:none}
+.chip{background:var(--seg);padding:7px 10px;border-radius:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.note{color:var(--dim);font-size:10.5px;line-height:1.4}
+.btn{border:0;background:var(--chip);color:var(--chiptext);border-radius:12px;padding:8px 14px;font:600 11px "Poppins",sans-serif;cursor:pointer;flex:none}
+.btn.g{background:var(--seg);color:var(--text)}
+.sw{width:42px;height:24px;border-radius:12px;background:rgba(128,128,128,.35);border:0;position:relative;cursor:pointer;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw.on{background:var(--chip)}.sw.on::after{left:21px}
+select{background:var(--seg);color:var(--text);border:0;border-radius:10px;padding:7px 8px;font:500 12px "Poppins",sans-serif}
+.hi{padding:11px 0;border-bottom:1px solid var(--seg);text-align:right;cursor:pointer}
+.hi small{display:block;color:var(--dim);font-size:12px}
+.hi b{font-size:19px;font-weight:500}
+.empty{color:var(--dim);text-align:center;padding:50px 0}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="bar">
+    <div class="seg"><button id="mStd" class="on">Standard</button><button id="mSci">Scientific</button></div>
+    <div class="tools"><button class="th" id="bh" aria-label="History"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button><button class="th" id="th" aria-label="Theme">☀</button><button class="th" id="bs" aria-label="Settings"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/></svg></button></div>
+  </div>
+  <div class="expr" id="expr"></div>
+  <div class="res" id="res">0</div>
+  <div class="pills" id="p1"></div>
+  
+  <div class="pad" id="pad"></div>
+  <div class="foot">Product by <b>Shahoriyar</b></div>
+<div class="toast" id="toast">Copied</div>
+<div class="sheet" id="sheet"><div class="bar"><div class="seg"><button id="tH">History</button><button id="tS" class="on">Settings</button></div><button class="th" id="xs" aria-label="Close">✕</button></div><div class="sbody" id="sbody"></div></div>
+</div>
+<script>
+var P1=[["e","e"],["π","π"],["sin","sin("],["deg","DEG",true]];
+var P2=[["cos","cos("],["tan","tan("],["log","log("],["ln","ln("],["√","√("],["x²","^2"],["xʸ","^"],["%","%"],["(","("],[")",")"],["1/x","1÷("],["10ˣ","10^"]];
+// label, class, token, col, row(unit), colspan, rowspan(units)
+var K=[["Ac","fn b","AC",1,1,1,4],["⌫","fn b","BS",2,1,1,4],["/","op","÷",3,1,1,4],["*","op","×",4,1,1,4],
+["7","","7",1,5,1,4],["8","","8",2,5,1,4],["9","","9",3,5,1,4],["-","op","−",4,5,1,4],
+["4","","4",1,9,1,4],["5","","5",2,9,1,4],["6","","6",3,9,1,4],["+","op","+",4,9,1,6],
+["1","","1",1,13,1,4],["2","","2",2,13,1,4],["3","","3",3,13,1,4],
+["0","w2","0",1,17,2,4],[".","",".",3,17,1,4],["=","eq","EQ",4,15,1,6]];
+var ICON={"/":'<svg width="14" height="30" viewBox="0 0 14 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11.5 2 2.5 28"/></svg>',"*":'<svg width="18" height="18" viewBox="-9 -9 18 18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M0-6.5V6.5M-5.6-3.25 5.6 3.25M-5.6 3.25 5.6-3.25"/></svg>'};
+var $=function(i){return document.getElementById(i)};
+var expr="",last="",done=false,deg=true;
+var S={vib:true,snd:false,sep:true,dec:"auto",email:"",theme:"dark",vs:1},H=[],tab="set",AC=null,M=0,inv=false,curSci=false;
+try{var _s=JSON.parse(localStorage.getItem("calc-set")||"null");if(_s)for(var q in _s)S[q]=_s[q];H=JSON.parse(localStorage.getItem("calc-hist")||"[]")}catch(e){}
+function saveS(){try{localStorage.setItem("calc-set",JSON.stringify(S))}catch(e){}}
+function saveH(){try{localStorage.setItem("calc-hist",JSON.stringify(H))}catch(e){}}
+function tick(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.03)}catch(e){}}
+function fb(){if(S.vib&&navigator.vibrate){try{navigator.vibrate([8,15,30][S.vs===undefined?1:S.vs])}catch(e){}}if(S.snd)tick()}
+function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+function sw(l,k){return '<div class="row"><span>'+l+'</span><button class="sw'+(S[k]?" on":"")+'" data-a="sw" data-k="'+k+'" aria-label="'+l+'"></button></div>'}
+function sheet(t){tab=t;$("sheet").classList.add("show");$("tH").classList.toggle("on",t==="hist");$("tS").classList.toggle("on",t==="set");drawSheet()}
+function sel(id,l,opts,cur){return '<div class="row"><span>'+l+'</span><select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(cur)===String(o[0])?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div>'}
+function drawSheet(){var h="";
+ if(tab==="hist"){
+  if(!H.length)h='<div class="empty">No history yet</div>';
+  else h='<div class="row"><span>Recent calculations</span><button class="btn g" data-a="clr">Clear</button></div>'+H.map(function(x,i){return '<div class="hi" data-a="use" data-i="'+i+'"><small>'+esc(x.e.replace(/÷/g,"/").replace(/×/g,"*").replace(/−/g,"-"))+'</small><b>='+esc(fmt(x.r))+'</b></div>'}).join("");
+ }else{
+  h='<div class="row col"><span>Email account</span>'+(S.email?'<div class="acc"><span class="chip">'+esc(S.email)+'</span><button class="btn g" data-a="rm">Remove</button></div>':'<div class="acc"><input id="em" type="email" placeholder="name@gmail.com"><button class="btn" data-a="sv">Save</button></div>')+'<small class="note">Saved on this device only. Google sign-in is not available inside this page.</small></div>'
+  +sel("th2","Theme",[["dark","Dark"],["light","Light"],["auto","Auto"]],S.theme)
+  +sw("Vibration","vib")+(S.vib?sel("vs","Vibration strength",[[0,"Light"],[1,"Medium"],[2,"Strong"]],S.vs):"")
+  +sw("Key sound","snd")+sw("Thousands separator","sep")
+  +sel("dc","Decimal places",[["auto","Auto"],[0,"0"],[1,"1"],[2,"2"],[3,"3"],[4,"4"],[6,"6"]],S.dec)
+  +'<div class="row"><span>Reset settings</span><button class="btn g" data-a="rs">Reset</button></div>'
+  +'<small class="note" style="display:block;margin-top:12px">Tip: tap the result to copy it. Browser menu, then Add to Home screen, puts this calculator on your phone.</small>';
+ }
+ $("sbody").innerHTML=h}
+function pill(arr,box){arr.forEach(function(k){var b=document.createElement("button");b.className="pill";b.textContent=k[0];if(k[1]==="DEG")b.id="degBtn";if(k[2])b.classList.add("act");b.onclick=function(){press(k[1])};box.appendChild(b)})}
+buildPills(false);
+K.forEach(function(k){var b=document.createElement("button");b.className="k "+k[1];b.innerHTML=ICON[k[0]]||k[0];b.style.gridColumn=k[3]+"/span "+k[5];b.style.gridRow=k[4]+"/span "+k[6];b.onclick=function(){press(k[2])};$("pad").appendChild(b)});
+function fmt(s){var n=Number(s);if(!isFinite(n))return"";var a=Math.abs(n);if(a!==0&&(a>=1e15||a<1e-9))return n.toExponential(6).replace(/\.?0+e/,"e");if(S.dec!=="auto")s=n.toFixed(+S.dec);var p=s.split(".");return (S.sep?Number(p[0]).toLocaleString("en-US"):p[0])+(p[1]!==undefined?"."+p[1]:"")}
+function calc(s){
+  if(!s)return null;
+  var o=(s.match(/\(/g)||[]).length,c=(s.match(/\)/g)||[]).length;
+  s=s.replace(/(mod|[+−×÷^.(])+$/,"");if(!s)return null;
+  for(;c<o;c++)s+=")";
+  s=s.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/√/g,"sqrt").replace(/∛/g,"cbrt").replace(/sin⁻¹/g,"asin").replace(/cos⁻¹/g,"acos").replace(/tan⁻¹/g,"atan").replace(/%/g,"/100").replace(/(\d+\.?\d*)!/g,"fact($1)");
+  if(!/^[0-9+\-*\/.()^πe,]*$/.test(s.replace(/asin|acos|atan|sin|cos|tan|log|ln|sqrt|cbrt|abs|fact|mod/g,"")))return null;
+  s=s.replace(/([\d)πe])(?=(asin|acos|atan|sin|cos|tan|log|ln|sqrt|cbrt|abs|fact|\(|π|e))/g,"$1*").replace(/([)πe])(?=\d)/g,"$1*").replace(/\)(?=\()/g,")*");
+  s=s.replace(/π/g,"(Math.PI)").replace(/e/g,"(Math.E)").replace(/\^/g,"**").replace(/mod/g,"%");
+  var d2r=function(x){return deg?x*Math.PI/180:x},r2d=function(x){return deg?x*180/Math.PI:x};
+  try{
+    var r=Function("sin","cos","tan","asin","acos","atan","log","ln","sqrt","cbrt","abs","fact",'"use strict";return ('+s+')')(
+      function(x){return Math.sin(d2r(x))},function(x){return Math.cos(d2r(x))},function(x){return Math.tan(d2r(x))},
+      function(x){return r2d(Math.asin(x))},function(x){return r2d(Math.acos(x))},function(x){return r2d(Math.atan(x))},
+      Math.log10,Math.log,Math.sqrt,Math.cbrt,Math.abs,function(n){if(n<0||n>170||Math.floor(n)!==n)return NaN;var f=1;for(var i=2;i<=n;i++)f*=i;return f});
+    if(typeof r!=="number"||!isFinite(r))return null;
+    r=parseFloat(r.toPrecision(12));if(Math.abs(r)<1e-12)r=0;return String(r)
+  }catch(x){return null}}
+function fixE(r){return r.replace(/e\+/,"×10^").replace(/e-/,"×10^−")}
+function press(k){fb();
+  if(k==="2ND"){inv=!inv;buildPills(curSci);return}
+  if(k==="MC"){M=0;buildPills(curSci);return}
+  if(k==="MR"){var ms=String(M);if(/e/.test(ms))return;if(done){expr="";done=false}if(/[\d.)]$/.test(expr))expr+="×";expr+=ms.replace("-","−");render();return}
+  if(k==="M+"||k==="M-"){var mv=calc(expr);if(mv===null)return;M=parseFloat((M+(k==="M+"?1:-1)*Number(mv)).toPrecision(12));buildPills(curSci);return}
+  if(k==="!"){if(/\d$/.test(expr)){expr+="!";done=false}render();return}
+  if(k==="mod"){if(/[\d)πe]$/.test(expr)){expr+="mod";done=false}render();return}
+  var isOp=/^[+−×÷]$/.test(k),isFn=/\($/.test(k)&&k.length>1;
+  if(k==="DEG"){deg=!deg;$("degBtn").textContent=deg?"deg":"rad";$("degBtn").classList.toggle("act",deg)}
+  else if(k==="AC"){expr="";last="";done=false}
+  else if(k==="BS"){if(done){expr="";last="";done=false}else expr=expr.replace(/(sin⁻¹\(|cos⁻¹\(|tan⁻¹\(|sin\(|cos\(|tan\(|log\(|ln\(|abs\(|√\(|∛\(|e\^\(|mod|.)$/,"")}
+  else if(k==="EQ"){var r=calc(expr);if(r!==null){last=expr;expr=fixE(r);done=true;H.unshift({e:last,r:r});if(H.length>50)H.pop();saveH()}}
+  else if(isOp){if(!expr){if(k==="−")expr="−"}else{if(/[+−×÷]$/.test(expr))expr=expr.slice(0,-1)+k;else expr+=k;done=false}}
+  else if(/^(\^|\^2|\^3|%)$/.test(k)){if(expr&&!/[+−×÷(]$/.test(expr)){expr+=k;done=false}}
+  else{
+    if(done&&(/^[\d.]$/.test(k)||isFn||k==="π"||k==="e"||k==="(")){expr="";done=false}
+    done=false;
+    if(k==="."){var seg=expr.split(/[+−×÷^()]/).pop();if(seg.indexOf(".")>-1)return;if(seg==="")expr+="0"}
+    if(expr.length>60)return;
+    expr+=k}
+  render()}
+function disp(s){return s.replace(/÷/g,"/").replace(/×/g,"*").replace(/−/g,"-").replace(/[+\/*^-]/g,"<i>$&</i>")}
+function render(){
+  $("expr").innerHTML=disp(done?last:expr);
+  var r=calc(expr);
+  $("res").textContent=expr?(r!==null?"="+fmt(r):""):"0";
+  $("expr").scrollLeft=1e5}
+function sciList(){var a=inv;return [["2nd","2ND",inv],[a?"sin⁻¹":"sin",a?"sin⁻¹(":"sin("],[a?"cos⁻¹":"cos",a?"cos⁻¹(":"cos("],[a?"tan⁻¹":"tan",a?"tan⁻¹(":"tan("],["log","log("],[a?"eˣ":"ln",a?"e^(":"ln("],[a?"∛":"√",a?"∛(":"√("],["n!","!"],
+["π","π"],["e","e"],[a?"x³":"x²",a?"^3":"^2"],["xʸ","^"],["1/x","1÷("],["10ˣ","10^"],["abs","abs("],["mod","mod"],
+["MC","MC",M!==0],["MR","MR",M!==0],["M+","M+"],["M−","M-"],["(","("],[")",")"],["%","%"],[deg?"deg":"rad","DEG",deg]]}
+function buildPills(s){var box=$("p1");box.innerHTML="";box.classList.toggle("sci",s);pill(s?sciList():P1,box);$("degBtn").textContent=deg?"deg":"rad";$("degBtn").classList.toggle("act",deg)}
+function mode(s){curSci=s;document.querySelector(".phone").classList.toggle("sci",s);buildPills(s);$("mSci").classList.toggle("on",s);$("mStd").classList.toggle("on",!s)}
+$("mStd").onclick=function(){mode(false)};$("mSci").onclick=function(){mode(true)};
+var root=document.documentElement;
+function isDark(){return S.theme==="dark"||(S.theme==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches)}
+function applyTheme(){if(S.theme==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",S.theme);$("th").textContent=isDark()?"☀":"☾"}
+$("th").onclick=function(){S.theme=isDark()?"light":"dark";saveS();applyTheme();if($("sheet").classList.contains("show"))drawSheet()};
+applyTheme();
+$("bh").onclick=function(){sheet("hist")};$("bs").onclick=function(){sheet("set")};
+$("tH").onclick=function(){sheet("hist")};$("tS").onclick=function(){sheet("set")};
+$("xs").onclick=function(){$("sheet").classList.remove("show")};
+$("sbody").addEventListener("click",function(e){var t=e.target.closest("[data-a]");if(!t)return;var a=t.dataset.a;
+ if(a==="clr"){H=[];saveH()}
+ else if(a==="use"){var x=H[+t.dataset.i];last=x.e;expr=x.r;done=true;render();$("sheet").classList.remove("show");return}
+ else if(a==="sw"){var k=t.dataset.k;S[k]=!S[k];saveS();if(k==="vib"&&S.vib&&navigator.vibrate){try{navigator.vibrate(30)}catch(x){}}if(k==="snd"&&S.snd)tick()}
+ else if(a==="sv"){var v=$("em").value.trim();if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){S.email=v;saveS()}else{$("em").style.outline="2px solid #d33";return}}
+ else if(a==="rm"){S.email="";saveS()}
+ else if(a==="rs"){S={vib:true,snd:false,sep:true,dec:"auto",email:S.email,theme:"dark",vs:1};saveS();applyTheme()}
+ drawSheet();render()});
+$("sbody").addEventListener("change",function(e){var id=e.target.id;
+ if(id==="dc"){S.dec=e.target.value;saveS();render()}
+ else if(id==="th2"){S.theme=e.target.value;saveS();applyTheme()}
+ else if(id==="vs"){S.vs=+e.target.value;saveS();if(navigator.vibrate){try{navigator.vibrate([8,15,30][S.vs])}catch(x){}}}});
+function copyTxt(t){var done=function(){var el=$("toast");el.classList.add("on");setTimeout(function(){el.classList.remove("on")},1100)};
+ try{navigator.clipboard.writeText(t).then(done,function(){fallback()})}catch(e){fallback()}
+ function fallback(){try{var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);done()}catch(e){}}}
+$("res").onclick=function(){copyTxt(calc(expr)||"0")};
+document.addEventListener("keydown",function(e){var t=e.target.tagName;if(t==="INPUT"||t==="SELECT"||e.ctrlKey||e.metaKey||e.altKey)return;if($("sheet").classList.contains("show"))return;
+ var m={"*":"×","x":"×","X":"×","/":"÷","-":"−","+":"+","Enter":"EQ","=":"EQ","Backspace":"BS","Escape":"AC","Delete":"AC","%":"%","^":"^","(":"(",")":")","!":"!",".":".",",":"."};
+ var k=e.key,tok=/^[0-9]$/.test(k)?k:m[k];if(tok){e.preventDefault();press(tok)}});
+document.addEventListener("paste",function(e){if(e.target.tagName==="INPUT")return;var t=(e.clipboardData||window.clipboardData).getData("text");var m={"*":"×","/":"÷","-":"−"};
+ t.replace(/,/g,"").split("").forEach(function(c){if(/[0-9.+()]/.test(c))press(c);else if(m[c])press(m[c])})});
+render();
+</script>
+<script>if("serviceWorker" in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+</body>
+</html>
